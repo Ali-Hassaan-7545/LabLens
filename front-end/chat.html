@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LabLens - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="chat-body">
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🔬</span>
+        <span class="brand-text">LabLens</span>
+      </div>
+
+      <div class="user-card">
+        <div class="user-avatar">👤</div>
+        <div class="user-details">
+          <div class="user-name" id="welcomeUser">Ali</div>
+          <div class="user-role">Patient</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="analyze">📊 Analyze</a>
+        <a href="#" class="nav-item" data-page="reports">📄 Reports</a>
+        <a href="#" class="nav-item" data-page="history">📖 History</a>
+      </nav>
+
+      <button class="btn-logout-side" onclick="logout()">🚪 Logout</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ============ ANALYZE PAGE ============ -->
+      <section id="page-analyze" class="page active">
+        <div class="page-header">
+          <h1>Lab Report Analyzer</h1>
+          <p>Upload your report and ask questions using voice</p>
+        </div>
+
+        <div class="cards-grid">
+          <div class="input-card">
+            <div class="card-icon-box pdf-icon">📄</div>
+            <h3>Upload Report</h3>
+            <p class="card-desc">Select your lab PDF file</p>
+            <label class="file-input-modern">
+              <input type="file" id="pdfFile" accept=".pdf" hidden>
+              <span>Choose PDF</span>
+            </label>
+            <div class="file-name" id="pdfName"></div>
+          </div>
+
+          <div class="input-card">
+            <div class="card-icon-box mic-icon">🎤</div>
+            <h3>Voice Question</h3>
+            <p class="card-desc">Record your medical query</p>
+            <button class="mic-btn-modern" id="micBtn">
+              <span class="mic-icon-inner">🎤</span>
+              <span id="micText">Start Recording</span>
+            </button>
+            <div class="waveform" id="waveform">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="file-name" id="voiceStatus"></div>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-analyze" id="submitBtn" disabled>
+          ⚡ Analyze My Report
+        </button>
+
+        <div class="loader" id="loader">
+          <div class="spinner"></div>
+          <p>Analyzing your report...</p>
+        </div>
+
+        <div class="result-card" id="result">
+          <div class="result-header">
+            <span class="result-icon">🎙️</span>
+            <h3>AI Response</h3>
+          </div>
+          <audio id="audioPlayer" controls></audio>
+          <div class="disclaimer">⚠️ Not a substitute for professional medical advice</div>
+        </div>
+      </section>
+
+      <!-- ============ REPORTS PAGE ============ -->
+      <section id="page-reports" class="page">
+        <div class="page-header">
+          <h1>📄 My Reports</h1>
+          <p>All PDF reports you've analyzed</p>
+        </div>
+        <div class="list-container" id="reportsList">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No reports yet. Upload one from the Analyze tab!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HISTORY PAGE ============ -->
+      <section id="page-history" class="page">
+        <div class="page-header">
+          <h1>📖 Chat History</h1>
+          <p>Your previous questions and AI responses</p>
+        </div>
+        <div class="list-container" id="historyList">
+          <div class="empty-state">
+            <div class="empty-icon">💬</div>
+            <p>No history yet. Ask a question to get started!</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

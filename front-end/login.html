@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LabLens - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="brand-big">🔬</div>
+      <h1>LabLens</h1>
+      <p>AI-powered lab report analysis in seconds</p>
+      <ul class="features">
+        <li>✓ Instant PDF analysis</li>
+        <li>✓ Voice-based questions</li>
+        <li>✓ Simple explanations</li>
+        <li>✓ Available 24/7</li>
+      </ul>
+    </div>
+
+    <div class="login-right">
+      <div class="login-form-box">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to your account</p>
+
+        <form id="loginForm">
+          <div class="input-group">
+            <label>👤 Username</label>
+            <input type="text" id="username" placeholder="Enter your username" required>
+          </div>
+
+          <div class="input-group">
+            <label>🔒 Password</label>
+            <input type="password" id="password" placeholder="Enter your password" minlength="4" required>
+            <small>Minimum 4 digits (numbers only)</small>
+          </div>
+
+          <div class="error" id="error"></div>
+
+          <button type="submit" class="btn-primary">Sign In →</button>
+        </form>
+
+        <div class="footer">Demo: Ali / 1234</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

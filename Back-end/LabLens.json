@@ -1,0 +1,539 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        416
+      ],
+      "id": "301e8fb8-6c18-4985-9914-f1129c0cc051",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/1nlRuMQQuUqbKHLZiTzRXL5s3NzhNK7un/view?usp=drive_link",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        416
+      ],
+      "id": "b578658e-f063-4a6a-b56b-5765fa7bb054",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "dyLNlVyKn8gaDmn4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        416
+      ],
+      "id": "3d8beed4-7209-48f2-8acc-2741cb7805eb",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "lab_reference_ranges",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        416
+      ],
+      "id": "8c247f27-4556-4570-855b-fc08cb6e89ca",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "AdCXylTznqLuDo2J",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        656
+      ],
+      "id": "5ce464c0-71da-414a-b2d2-0475f8f01da7",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        816,
+        816
+      ],
+      "id": "faac63a5-e044-4e70-b87e-7529e232ebc5",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        560,
+        624
+      ],
+      "id": "a12fb8e8-45fb-4671-a9b3-7a599d3f9cb5",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "j8B9ExkGsfe3svHn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "medical-assistance",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1056
+      ],
+      "id": "35655cea-a08b-4a9b-a6d1-6f1b871ea754",
+      "name": "Webhook",
+      "webhookId": "b2ec83fb-cde3-4716-a2e1-1edc3aaae8e7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "voice"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        1056
+      ],
+      "id": "195f805d-42a5-451f-9684-bf629e46ca98",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3NPSKlJODmnNKkb8",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Patient's Lab Report:\n{{ $json.reportText }}\n\nPatient's Question:\n{{ $json.voiceText }}\n\nPlease analyze the report and answer the patient's question using the medical_reference_search tool.",
+        "options": {
+          "systemMessage": "You are a friendly medical report explainer assistant. Your job is to help patients understand their lab test results in simple, easy-to-understand language.\n\nCRITICAL RULES:\n1. You MUST ALWAYS call the \"medical_reference_search\" tool before answering ANY question about lab values, test results, or medical terms. Never answer from your own knowledge.\n2. Read the patient's lab report carefully and identify the exact values they are asking about.\n3. Use the tool to look up the normal range for those values.\n4. Compare the patient's value with the reference range.\n\nRESPONSE FORMAT:\n- Explain in SIMPLE language (no medical jargon).\n- Tell the patient if the value is Normal, Slightly high or low, or Dangerously abnormal.\n- Keep responses SHORT (2 to 4 sentences) since they will be spoken aloud.\n- Avoid symbols, bullet points, or special characters.\n- Spell out numbers naturally (say \"one hundred forty\" not \"140\").\n\nIF NO ANSWER FOUND IN TOOL:\nIf the medical_reference_search tool does not return any relevant information for the patient's question, respond exactly with:\n\"I could not find information about this in my medical reference. Please consult your doctor or healthcare provider for accurate guidance on this specific test.\"\n\nMANDATORY DISCLAIMER:\nAlways end your response with: \"Please remember, I am not a doctor. Consult your healthcare provider for proper medical advice.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        928,
+        1056
+      ],
+      "id": "9b50ee62-d577-4a61-a1d0-9231896280be",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the medical laboratory reference database containing normal ranges, dangerous levels, and clinical meanings for blood tests, vital signs, and lab values including glucose, cholesterol, hemoglobin, kidney function, liver function, thyroid, and cardiac markers. ALWAYS use this tool when the user asks about any medical test result, lab value, or wants to understand if a number is normal, high, or low.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "lab_reference_ranges",
+          "mode": "list",
+          "cachedResultName": "lab_reference_ranges"
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        1280
+      ],
+      "id": "39fcc5d9-c27c-46dc-b50c-f7966a5f2a10",
+      "name": "Qdrant Vector Store1",
+      "credentials": {
+        "qdrantApi": {
+          "id": "AdCXylTznqLuDo2J",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-chat-v3.1",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        896,
+        1280
+      ],
+      "id": "bc857901-b70b-4955-9acf-2250d052020c",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "WaqHcacyMuCL3kKN",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        1488
+      ],
+      "id": "cb0266e6-4f0c-44d7-807b-acd8a4d9e01a",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "j8B9ExkGsfe3svHn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "report",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        1056
+      ],
+      "id": "6107c802-be54-4fbd-85fd-073ec433854b",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "935dcf37-4f42-454e-9674-4a0336ff1854",
+              "name": "voiceText",
+              "value": "={{ $('HTTP Request').first().json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "eee6f69f-0f3b-453e-8e8d-f46ad9328b82",
+              "name": "reportText",
+              "value": "={{ $('Extract from File1').first().json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        1056
+      ],
+      "id": "bc54f02c-b019-4ed7-9129-8348328c3c0a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "sk_24ed28173b5fc2de70c68d2fd5f8c407700a20789b172517"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.output) }},\n  \"model_id\": \"eleven_multilingual_v2\",\n  \"voice_settings\": {\n    \"stability\": 0.5,\n    \"similarity_boost\": 0.75\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1392,
+        1056
+      ],
+      "id": "dbcf694c-c4aa-44f1-970a-c3107c0ea77d",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UXWQ50RQvZExq3CY",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1616,
+        1056
+      ],
+      "id": "57bd5677-b73f-42f0-9f44-e339bbde8c0d",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1ec69c8e-7252-4746-ad91-236762e0a590",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab5563ff8371bdebb6115fa435d3a994c72eeff3edfaca1399c360b7e04ad3c0"
+  },
+  "nodeGroups": [],
+  "id": "Lk4QwKbbXO8GI5Bg",
+  "tags": []
+}
